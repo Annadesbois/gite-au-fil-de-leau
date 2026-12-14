@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 
@@ -19,7 +19,6 @@ type LocalisedAlt = { fr: string; en: string; de: string };
 const isLocalisedAlt = (alt: unknown): alt is LocalisedAlt =>
   !!alt && typeof alt === "object" && "fr" in alt && "en" in alt && "de" in alt;
 
-
 const PhotoCarousel: React.FC<PropType> = (props) => {
   const { slides, options } = props;
 
@@ -31,29 +30,98 @@ const PhotoCarousel: React.FC<PropType> = (props) => {
       ? params.locale
       : "en";
 
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const isVisibleRef = useRef(false);
+  const isHoveredRef = useRef(false);
 
   const [emblaRef, emblaApi] = useEmblaCarousel(options ?? DEFAULT_OPTIONS, [
     Autoplay({
       delay: 4000,
+      playOnInit: false,
       stopOnInteraction: false,
     }),
   ]);
 
-  const onNavButtonClick = useCallback((emblaApi: EmblaCarouselType) => {
-    const autoplay = emblaApi?.plugins()?.autoplay;
-    if (!autoplay) return;
+  const canAutoplay = useCallback(
+    () => isVisibleRef.current && !isHoveredRef.current,
+    [],
+  );
 
-    const resetOrStop =
-      autoplay.options.stopOnInteraction === false
-        ? autoplay.reset
-        : autoplay.stop;
+  // Only autoplay when at least 50% of the carousel is visible.
+  useEffect(() => {
+    const carousel = carouselRef.current;
 
-    resetOrStop();
-  }, []);
+    if (!carousel || !emblaApi) return;
+
+    const syncAutoplay = () => {
+      const autoplay = emblaApi.plugins()?.autoplay;
+      if (!autoplay) return;
+
+      if (canAutoplay()) {
+        if (!autoplay.isPlaying()) {
+          autoplay.play();
+        }
+      } else {
+        autoplay.stop();
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisibleRef.current = entry.intersectionRatio >= 0.5;
+        syncAutoplay();
+      },
+      { threshold: 0.5 },
+    );
+
+    // Prevent automatic restarts after interactions when not visible.
+    const onAutoplayPlay = () => {
+      queueMicrotask(() => {
+        if (!canAutoplay()) {
+          emblaApi.plugins()?.autoplay?.stop();
+        }
+      });
+    };
+
+    observer.observe(carousel);
+
+    emblaApi.on("autoplay:play", onAutoplayPlay);
+    emblaApi.on("reInit", syncAutoplay);
+
+    return () => {
+      observer.disconnect();
+      isVisibleRef.current = false;
+
+      emblaApi.off("autoplay:play", onAutoplayPlay);
+      emblaApi.off("reInit", syncAutoplay);
+
+      emblaApi.plugins()?.autoplay?.stop();
+    };
+  }, [emblaApi, canAutoplay]);
+
+  const onNavButtonClick = useCallback(
+    (emblaApi: EmblaCarouselType) => {
+      const autoplay = emblaApi?.plugins()?.autoplay;
+      if (!autoplay) return;
+
+      if (!canAutoplay()) {
+        autoplay.stop();
+        return;
+      }
+
+      const resetOrStop =
+        autoplay.options.stopOnInteraction === false
+          ? autoplay.reset
+          : autoplay.stop;
+
+      resetOrStop();
+    },
+    [canAutoplay],
+  );
 
   const { onPrevButtonClick, onNextButtonClick } = usePrevNextButtons(
     emblaApi,
-    onNavButtonClick
+    onNavButtonClick,
   );
 
   // Keyboard navigation
@@ -75,10 +143,20 @@ const PhotoCarousel: React.FC<PropType> = (props) => {
   return (
     <section className="w-full">
       <div
+        ref={carouselRef}
         aria-roledescription="carousel"
         className="relative my-4"
-        onMouseEnter={() => emblaApi?.plugins()?.autoplay?.stop()}
-        onMouseLeave={() => emblaApi?.plugins()?.autoplay?.play()}
+        onMouseEnter={() => {
+          isHoveredRef.current = true;
+          emblaApi?.plugins()?.autoplay?.stop();
+        }}
+        onMouseLeave={() => {
+          isHoveredRef.current = false;
+
+          if (canAutoplay()) {
+            emblaApi?.plugins()?.autoplay?.play();
+          }
+        }}
       >
         <div className="overflow-hidden" ref={emblaRef}>
           <div className="flex -ml-4">
@@ -98,6 +176,7 @@ const PhotoCarousel: React.FC<PropType> = (props) => {
                           : ""
                     }
                     fill
+                    sizes="(min-width: 1152px) 1072px, (min-width: 768px) calc(100vw - 80px), calc(100vw - 24px)"
                     className="object-cover"
                     priority={index === 0}
                     loading={index === 0 ? "eager" : "lazy"}
