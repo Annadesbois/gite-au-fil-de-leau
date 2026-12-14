@@ -57,7 +57,7 @@ export const activitiesPhotos: ActivitiesPhoto[] = [
   },
 
   {
-    src: "/photos-alentours/le-reste/bob-luge-markstein.png",
+    src: "/photos-alentours/le-reste/bob-luge-markstein.webp",
     alt: {
       fr: "Luge d’été sur rail au Markstein",
       en: "Summer toboggan run at Markstein",
@@ -110,7 +110,7 @@ export const activitiesPhotos: ActivitiesPhoto[] = [
     },
   },
   {
-    src: "/photos-alentours/le-reste/musee-serret.png",
+    src: "/photos-alentours/le-reste/musee-serret.webp",
     alt: {
       fr: "Musée Serret à Saint-Amarin",
       en: "Serret Museum in Saint-Amarin",
@@ -137,7 +137,7 @@ export const activitiesPhotos: ActivitiesPhoto[] = [
     size: "large",
   },
   {
-    src: "/photos-alentours/le-reste/magasins.png",
+    src: "/photos-alentours/le-reste/magasins.webp",
     alt: {
       fr: "Supermarché au Parc de Wesserling (Alsace)",
       en: "Supermarket at Parc de Wesserling (Alsace)",
@@ -151,7 +151,7 @@ export const activitiesPhotos: ActivitiesPhoto[] = [
   },
 
   {
-    src: "/photos-alentours/le-reste/pavillon-createurs.png",
+    src: "/photos-alentours/le-reste/pavillon-createurs.webp",
     alt: {
       fr: "Pavillon des créateurs au Parc de Wesserling",
       en: "Creators’ Pavilion at Parc de Wesserling",

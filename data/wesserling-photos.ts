@@ -1,6 +1,6 @@
 export const wesserlingPhotos = [
   {
-    src: "/photos-alentours/wesserling/parc-de-wesserling-jardins-a-la-francaise.png",
+    src: "/photos-alentours/wesserling/parc-de-wesserling-jardins-a-la-francaise.webp",
     alt: {
       fr: "Parc de Wesserling – jardins à la française dans les Vosges d’Alsace",
       en: "Parc de Wesserling – French formal gardens in the Vosges (Alsace)",
@@ -8,7 +8,7 @@ export const wesserlingPhotos = [
     },
   },
   {
-    src: "/photos-alentours/wesserling/parc-de-wesserling-chateau-musee.png",
+    src: "/photos-alentours/wesserling/parc-de-wesserling-chateau-musee.webp",
     alt: {
       fr: "Parc de Wesserling – château et musée du patrimoine textile",
       en: "Parc de Wesserling – château and textile heritage museum",
